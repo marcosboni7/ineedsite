@@ -1,0 +1,223 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  MENTOR
+  MENTORADO
+}
+
+enum TipoConteudo {
+  youtube
+  vimeo
+  pdf
+  doc
+  link
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  mentorProfile    MentorProfile?
+  mentoradoProfile MentoradoProfile?
+}
+
+model MentorProfile {
+  id               String  @id @default(uuid())
+  userId           String  @unique
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatarUrl        String?
+  professionalName String?
+  whatsapp         String
+  city             String?
+  country          String?
+  languages        String?
+  linkedin         String?
+  instagram        String?
+  website          String?
+
+  bio         String? @db.Text
+  mission     String? @db.Text
+  videoUrl    String?
+  pitchReason String? @db.Text
+
+  currentRole           String?
+  currentCompany        String?
+  experienceTime        String?
+  hasFoundedCompanies   String? @default("Não")
+  foundedCompaniesCount Int?    @default(0)
+  hasSoldCompanies      String? @default("Não")
+  hasRaisedInvestment   String? @default("Não")
+  hasLedTeams           String? @default("Não")
+  ledPeopleCount        Int?    @default(0)
+
+  specialties      String[] @default([])
+  otherSpecialties String?  @db.Text
+  mainResults      String?  @db.Text
+
+  mentorshipYears        Int     @default(0)
+  mentoredPeopleCount    String? @default("0-10")
+  mentoredCompaniesCount Int     @default(0)
+  hasIncubatorHistory    String? @default("Não")
+  incubatorsList         String? @db.Text
+
+  mentorshipStyles String[] @default([])
+  workPreference   String?
+  idealFrequency   String?
+  format           String?
+
+  businessStage String[] @default([])
+  idealRevenue  String?
+
+  availableHoursPerMonth Int     @default(0)
+  simultaneousMentorees  Int     @default(0)
+  timezone               String? @default("GMT-3")
+
+  publishedBooks       String? @db.Text
+  certifications       String? @db.Text
+  talks                String? @db.Text
+  eventsParticipation  String? @db.Text
+  teachingInstitutions String? @db.Text
+  mediaAppearances     String? @db.Text
+
+  nonNegotiableValues String? @db.Text
+  legacy              String? @db.Text
+  successCases        Json?
+  matchScores         Json?
+
+  mostImportantQuestion String? @db.Text
+  mentorshipType        String? @default("Gratuita")
+  calendarLink          String?
+  urgentMentorshipLink  String?
+
+  acceptedTerms     Boolean @default(false)
+  acceptedLgpd      Boolean @default(false)
+  acceptedImageUse  Boolean @default(false)
+  acceptedMarketing Boolean @default(false)
+
+  cursos Curso[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model MentoradoProfile {
+  id        String  @id @default(uuid())
+  userId    String  @unique
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  whatsapp  String?
+  linkedin  String?
+  instagram String?
+  city      String?
+  country   String?
+  bio       String? @db.Text
+
+  companyName        String?
+  foundingYear       Int?
+  industry           String?
+  businessModel      String?
+  currentStage       String?
+  employeeCount      String?
+  annualRevenue      String?
+  operatingCountries String?
+  companyWebsite     String?
+
+  mainExperience        String? @db.Text
+  experienceYears       Int     @default(0)
+  foundedCompaniesCount Int     @default(0)
+  hasOtherBusinesses    String?
+  biggestResult         String? @db.Text
+  biggestDesafio        String? @db.Text
+
+  maturityDiagnostic Json?
+
+  learningPreference    String?
+  mentorStylePreference String?
+  desiredFrequency      String?
+
+  objective String? @db.Text
+
+  monthlyRevenue String?
+  targetAudience String? @db.Text
+  mainChallenges String? @db.Text
+  goals          String? @db.Text
+
+  wantedMentorshipAreas String[] @default([])
+  otherMentorshipArea   String?  @db.Text
+  preferredMentorStyle  String?
+  availability          String?
+  preferredFormat       String?
+  urgencyLevel          String?
+
+  website      String?
+  pitchDeckUrl String?
+  videoUrl     String?
+
+  matchScores  Json?
+  extraAnswers Json?
+
+  acceptedTerms     Boolean @default(false)
+  acceptedLgpd      Boolean @default(false)
+  acceptedImageUse  Boolean @default(false)
+  acceptedMarketing Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Curso {
+  id        String  @id @default(uuid())
+  titulo    String
+  descricao String? @db.Text
+
+  mentorId String
+  mentor   MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+
+  modulos Modulo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Modulo {
+  id        String  @id @default(uuid())
+  nome      String
+  descricao String? @db.Text
+  ordem     Int     @default(1)
+
+  cursoId String
+  curso   Curso @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+  aulas Aula[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Aula {
+  id           String       @id @default(uuid())
+  titulo       String
+  descricao    String?      @db.Text
+  tipoConteudo TipoConteudo @default(youtube)
+  conteudoUrl  String
+  duracao      String?
+  gratuita     Boolean      @default(false)
+  ordem        Int          @default(1)
+
+  moduloId String
+  modulo   Modulo @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
